@@ -2,7 +2,7 @@
 
 > Status: **M0–M3 implemented** · 2026-10-08 (see [Implementation notes](#implementation-notes))
 
-Tethys is a small, native, LLM-first IDE for Telesto Games' Unreal Engine projects.
+Tethys is a small, native IDE for Telesto Games' Unreal Engine projects.
 It is **not** a general-purpose IDE. Everything it does starts from a `.uproject`.
 
 ## Principles

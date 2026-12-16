@@ -1,8 +1,10 @@
 # tethys
-Tethys: a lightweight, LLM-first IDE for Telesto Games' Unreal projects
+Tethys: a lightweight IDE for Telesto Games' Unreal projects
 
-Open a `.uproject` and Tethys starts Claude Code in the project folder, in a native
-GPU-rendered terminal. See [docs/design.md](docs/design.md) for the design.
+Open a `.uproject` to build it, launch the editor or a game, debug, run automation tests, browse
+and edit source with Git or Subversion status, and work in terminals, all in one native,
+GPU-rendered window. Terminal sessions can also run a coding agent such as Claude Code or
+opencode. See [docs/design.md](docs/design.md) for the design.
 
 ## Install
 
@@ -37,27 +39,26 @@ cargo build --release                  # target\release\tethys.exe, no console w
 | Project browser from a project | **File → Projects…** or **Ctrl+Shift+P** opens it in a new window |
 | Menus | **File** (Open Project, Open Folder, Projects, New/Close Session, Settings, Exit), **Edit** (Themes), **Build** (Build, Launch), **Debug**, **Test** (Show Tests, Connect, Start a Test Editor), **Help** (About) |
 | Change the look | **Edit → Themes…** picks the theme in use and makes your own: **New theme** copies the selected one, then set its background, text, quiet text and accent colours, font family and size. **Save and use** applies it everywhere at once. Tick **Terminals follow this theme** for sessions and terminals to take its colours and font too. The built-in Telesto theme can't be edited |
-| New agent session | **+** at the end of the main area's tab bar (**+ New session** below the sessions with vertical tabs) → Claude Code or opencode; the session opens in that group. **Ctrl+Shift+T** starts the first (Claude Code) |
-| Plain terminal | **+** → Terminal, or **Ctrl+Shift+\`**. Runs PowerShell 7 (`pwsh`) if installed, otherwise Windows PowerShell, in the project folder |
-| Close session | **Ctrl+Shift+W** |
 | Pick the build configuration | The configuration dropdown in the project header, with names as in Visual Studio: **DebugGame / Development / Debug Editor**, then **DebugGame / Development / Debug / Test / Shipping** for the game, and the same for **Client** and **Server** targets when the project has them (remembered between runs). With an installed engine (the Launcher's), Debug, Test, Client and Server are greyed: they need a source-built engine |
 | Build | **Ctrl+Shift+B**: runs `Build.bat <Target> Win64 <Configuration>` for the chosen configuration in the **Build pane** on the right (✓ or ✗ when done). Each new build replaces the previous finished log. **Rebuild** beside it cleans first and builds everything (`-Rebuild`) |
 | Is the build current? | The dot on Build and Rebuild: **green** when the chosen configuration was built after the last source change, **amber** when a source file is newer than its last build or it was never built; the tooltip names the file. Checked when the project opens, after a save, after a build and whenever the window comes back |
 | Launch the Unreal Editor, a game or a server | **Ctrl+Shift+E** or **Launch**: starts `UnrealEditor.exe` (or `UnrealEditor-Win64-DebugGame.exe` and so on) on the project, independent of Tethys. **▾** beside it launches as the editor, a **Standalone game** (`-game`), a **Dedicated server** (`-server -log`) or a **Server + client**, and remembers the choice. Only Editor configurations launch; Game, Client and Server configurations are build-only for now (running them needs a cook). Launch, Debug and the test editor use the last Editor configuration chosen. If that editor is out of date, Launch and Debug build it first and carry on when the build succeeds (Debug attaches to an editor that is already running instead) |
 | Run automation tests | **Tests** in the project header opens the **Tests** pane. **Connect ▾** → **This project's editor** uses the editor you have open, or **Start a test editor (headless)** starts `UnrealEditor-Cmd` just for tests (stopped when you disconnect). Tests show as a tree, the project's own by default (**Project only**). **Run** runs the selected test or group, or every test shown; **Run failed** reruns failures. Select a test for its result and log; click a file name to open the source at that line. Extra test editor arguments are in **File → Settings…** |
-| Switch session | **Ctrl+Tab** / **Ctrl+Shift+Tab**, or click the tab |
 | Browse files | The **Files** pane on the left lists the project folder; its footer shows the source control in use, Git or Subversion (branch, revision, remote URL, last change). **All / Changes** at its top switches to a flat list of only added and modified files. Changed files are coloured (yellow modified, green added, red deleted/conflicted, grey unversioned) with their SVN-style letter; folders containing changes are yellow. Anything not tracked by source control is italic: `?` untracked, `I` ignored (fainter), including everything inside such a folder |
 | Manage files | Right-click in Files: **New File…** / **New Folder…** (in the folder clicked, or the project root below the list), **Rename…**, **Delete…** (asks first, then deletes permanently) and **View History**. Renames and deletes of tracked items go through `svn move` / `git mv` and `svn delete` / `git rm`, so history follows and deletions are ready to commit |
 | View a file's history | **View History** opens its commits (following renames) in the main area; click one to see what it changed in that file |
 | Edit a file | Click it in Files. Ctrl+S saves, **Revert** discards unsaved edits. Line endings, BOM and tab indentation are preserved exactly. Tabs with unsaved edits can't be closed until saved or reverted |
 | Diff a file | Click **diff** next to a changed file in Files, or **Diff** in its editor (includes unsaved edits). Shows a unified diff against SVN BASE or git HEAD |
+| Terminal | **+** at the end of the main area's tab bar (**+ New session** below the sessions with vertical tabs) → Terminal, or **Ctrl+Shift+\`**. Runs PowerShell 7 (`pwsh`) if installed, otherwise Windows PowerShell, in the project folder |
+| Agent session | **+** → Claude Code or opencode (or any agent set up under [Configuration](#configuration)); the session opens in that group. **Ctrl+Shift+T** starts the first one |
+| Switch or close a session | **Ctrl+Tab** / **Ctrl+Shift+Tab**, or click the tab. **Ctrl+Shift+W** closes it |
 | Arrange sessions side by side | Drag any tab (sessions, editors, Files, Build, Tests…) onto the edge of a pane to split it, or onto another tab bar to move it. Drag the divider to resize; close a tab with its × |
 | Collapse a side pane | The button at the right of a dock's tab bar collapses it to a strip; click the strip, or drop a tab on it, to open it again. Right-click a tab bar to switch between horizontal and vertical tabs |
 | Copy | Drag to select, then **Ctrl+C** (or Ctrl+Shift+C) |
 | Paste | **Ctrl+V** or right-click |
 | Update Tethys | **Help → Check for Updates…** (also checked automatically after startup) |
 
-Every other key goes straight to the agent.
+In a terminal or agent session, every other key goes straight to it.
 
 ## Releasing
 
@@ -93,9 +94,8 @@ cargo run --manifest-path tools/make-icon/Cargo.toml
 
 ## Configuration
 
-Optional. Without it, Tethys offers Claude Code (`claude`) and opencode (`opencode`), both from `PATH`.
-
-`%APPDATA%\tethys\agents.toml`:
+Optional. Agent sessions are set up in `%APPDATA%\tethys\agents.toml`; without it, Tethys
+offers Claude Code (`claude`) and opencode (`opencode`), both from `PATH`.
 
 ```toml
 [[agent]]
@@ -106,7 +106,8 @@ command = "claude"
 args = []
 ```
 
-Profiles appear in the New session menu; the first is the Ctrl+Shift+T default. opencode installs with `npm i -g opencode-ai`. Tethys keeps recent projects in
+Each `[[agent]]` appears in the New session menu; the first is the Ctrl+Shift+T default.
+opencode installs with `npm i -g opencode-ai`. Tethys keeps recent projects in
 `%APPDATA%\tethys\state.toml`.
 
 ## License
